@@ -7,6 +7,7 @@ import (
 	"modula-api/internal/auth"
 	"modula-api/internal/chords"
 	"modula-api/internal/infra"
+	"modula-api/internal/library"
 	"modula-api/internal/progressions"
 )
 
@@ -15,6 +16,7 @@ func SetupRoutes(r *gin.RouterGroup) {
 	chords.VoicingRoutes(r.Group("/voicings"))
 	chords.ReviewRoutes(r.Group("/review/voicings", auth.RequireAuth(), auth.RequireReviewer()))
 	progressions.ProgressionRoutes(r.Group("/progressions", auth.RequireAuth()))
+	library.LibraryRoutes(r.Group("", auth.RequireAuth()))
 
 	r.GET("/health", getHealth)
 }
@@ -27,6 +29,7 @@ func Migrate() {
 		&auth.User{},
 		&chords.Chord{}, &chords.ChordVoicing{},
 		&progressions.Progression{}, &progressions.ProgressionChord{},
+		&library.Folder{}, &library.Favorite{},
 	); err != nil {
 		panic(err)
 	}

@@ -64,7 +64,7 @@ func ListPublicProgressionsService(c *gin.Context) {
 	}
 	items := make([]PublicProgressionOut, 0, len(found))
 	for _, p := range found {
-		items = append(items, PublicProgressionOut{ProgressionOut: toOut(p), Author: p.User.Name})
+		items = append(items, ToPublicOut(p))
 	}
 	infra.OK(c, http.StatusOK, "Progressions retrieved successfully", PublicPageOut{Items: items, Total: total})
 }
