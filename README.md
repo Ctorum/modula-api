@@ -37,8 +37,11 @@ Atrás de um proxy reverso, coloque o IP ou a rede dele em `TRUSTED_PROXIES`. Se
 | `GET /health` | público | Situação do serviço |
 | `POST /auth/register`, `POST /auth/login` | público | `{email, password}`; devolve `{token, user}` |
 | `GET /auth/me` | logado | Usuário atual com a role |
+| `PATCH /auth/me` | logado | `{name}` (até 60 caracteres) |
+| `PUT /auth/password` | logado | `{current_password, new_password}`; devolve um token novo e invalida os anteriores |
 | `GET /progressions` | logado | Progressões do usuário |
-| `POST /progressions` | logado | Cria (`name`, `chords`, `forms`, `key`, `capo`) |
+| `GET /progressions/public` | logado | públicas de outras pessoas, `offset`, 20 por página; `{items, total}` com `author` (nome, nunca o e-mail) |
+| `POST /progressions` | logado | Cria (`name`, `chords`, `forms`, `key`, `capo`, `public`; privada por padrão, e sem o campo a visibilidade não muda) |
 | `PUT /progressions/:id` | logado | Cria ou substitui; usado para desfazer exclusão |
 | `DELETE /progressions/:id` | logado | Exclui |
 | `GET /voicings` | público | Formas aprovadas |

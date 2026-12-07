@@ -32,7 +32,7 @@ func RequireAuth() gin.HandlerFunc {
 			return
 		}
 		user, err := lookupUser(claims.Subject)
-		if err != nil {
+		if err != nil || user.TokenVersion != claims.Version {
 			abort(c, http.StatusUnauthorized, "Invalid or expired token")
 			return
 		}
