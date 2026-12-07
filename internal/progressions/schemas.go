@@ -33,6 +33,7 @@ type ProgressionInput struct {
 	Key       *KeyDTO    `json:"key"`
 	Capo      int        `json:"capo"`
 	CreatedAt *time.Time `json:"created_at"`
+	Public    *bool      `json:"public"`
 }
 
 func (in *ProgressionInput) Validate() error {
@@ -90,6 +91,9 @@ func (in ProgressionInput) toModel(id, userID string) Progression {
 	if in.CreatedAt != nil {
 		p.CreatedAt = *in.CreatedAt
 	}
+	if in.Public != nil {
+		p.Public = *in.Public
+	}
 	return p
 }
 
@@ -110,10 +114,30 @@ type ProgressionOut struct {
 	Key       *KeyDTO    `json:"key"`
 	Capo      int        `json:"capo"`
 	CreatedAt time.Time  `json:"created_at"`
+	UpdatedAt time.Time  `json:"updated_at"`
+	Public    bool       `json:"public"`
+}
+
+type PublicProgressionOut struct {
+	ProgressionOut
+	Author string `json:"author"`
+}
+
+type PublicPageOut struct {
+	Items []PublicProgressionOut `json:"items"`
+	Total int64                  `json:"total"`
+}
+
+func (in ProgressionInput) updatedColumns() []string {
+	columns := []string{"name", "key_tonic", "key_mode", "capo", "updated_at"}
+	if in.Public != nil {
+		columns = append(columns, "public")
+	}
+	return columns
 }
 
 func toOut(p Progression) ProgressionOut {
-	out := ProgressionOut{ID: p.ID, Name: p.Name, Chords: make([]string, len(p.Chords)), Forms: make([]*FormDTO, len(p.Chords)), Capo: p.Capo, CreatedAt: p.CreatedAt}
+	out := ProgressionOut{ID: p.ID, Name: p.Name, Chords: make([]string, len(p.Chords)), Forms: make([]*FormDTO, len(p.Chords)), Capo: p.Capo, CreatedAt: p.CreatedAt, UpdatedAt: p.UpdatedAt, Public: p.Public}
 	for i, c := range p.Chords {
 		out.Chords[i] = c.ChordID
 		if c.GuitarPositions != nil || c.PianoPositions != nil {

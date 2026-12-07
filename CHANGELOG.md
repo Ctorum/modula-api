@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-07
+
+- Nome do usuário (`PATCH /auth/me`) e troca de senha (`PUT /auth/password`), que invalida as outras sessões.
+- Progressões podem ser públicas; `GET /progressions/public` lista as de outras pessoas com o nome do autor.
+
 ## 2026-12-06
 
 - Autenticação por e-mail e senha com JWT e roles `user` e `reviewer`.

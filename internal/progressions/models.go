@@ -15,6 +15,7 @@ type Progression struct {
 	KeyMode  *string            `json:"key_mode" gorm:"type:text;check:chk_progressions_mode,key_mode IN ('major','minor') AND (key_tonic IS NULL) = (key_mode IS NULL)"`
 	Capo     int                `json:"capo" gorm:"type:smallint;not null;default:0;check:chk_progressions_capo,capo BETWEEN 0 AND 7"`
 	Chords   []ProgressionChord `json:"-" gorm:"foreignKey:ProgressionID;references:ID;constraint:OnDelete:CASCADE"`
+	Public   bool               `json:"public" gorm:"not null;default:false;index"`
 	infra.TimestampMixin
 }
 

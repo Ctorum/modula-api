@@ -3,6 +3,7 @@ package progressions
 import (
 	"errors"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
@@ -11,7 +12,10 @@ import (
 	"modula-api/internal/infra"
 )
 
-const maxListed = 200
+const (
+	maxListed      = 200
+	publicPageSize = 20
+)
 
 var errForeignID = errors.New("id belongs to another user")
 
@@ -32,6 +36,37 @@ func ListProgressionsService(c *gin.Context) {
 		out = append(out, toOut(p))
 	}
 	infra.OK(c, http.StatusOK, "Progressions retrieved successfully", out)
+}
+
+func ListPublicProgressionsService(c *gin.Context) {
+	offset, err := strconv.Atoi(c.Query("offset"))
+	if err != nil || offset < 0 {
+		offset = 0
+	}
+	others := func() *gorm.DB {
+		return infra.DB.Model(&Progression{}).Where("public AND user_id <> ?", c.GetString(auth.CtxUserID))
+	}
+	var total int64
+	var found []Progression
+	err = others().Count(&total).Error
+	if err == nil {
+		err = others().
+			Preload("User").
+			Preload("Chords", func(db *gorm.DB) *gorm.DB { return db.Order("position asc") }).
+			Order("updated_at desc, id").
+			Limit(publicPageSize).
+			Offset(offset).
+			Find(&found).Error
+	}
+	if err != nil {
+		infra.Fail(c, http.StatusInternalServerError, "Failed to retrieve progressions", err)
+		return
+	}
+	items := make([]PublicProgressionOut, 0, len(found))
+	for _, p := range found {
+		items = append(items, PublicProgressionOut{ProgressionOut: toOut(p), Author: p.User.Name})
+	}
+	infra.OK(c, http.StatusOK, "Progressions retrieved successfully", PublicPageOut{Items: items, Total: total})
 }
 
 func CreateProgressionService(c *gin.Context) {
@@ -62,7 +97,7 @@ func save(c *gin.Context, id string, status int) {
 	err := infra.DB.Transaction(func(tx *gorm.DB) error {
 		res := tx.Omit(clause.Associations).Clauses(clause.OnConflict{
 			Columns:   []clause.Column{{Name: "id"}},
-			DoUpdates: clause.AssignmentColumns([]string{"name", "key_tonic", "key_mode", "capo", "updated_at"}),
+			DoUpdates: clause.AssignmentColumns(in.updatedColumns()),
 			Where:     clause.Where{Exprs: []clause.Expression{clause.Eq{Column: clause.Column{Table: "progressions", Name: "user_id"}, Value: userID}}},
 		}).Create(&saved)
 		if res.Error != nil {
@@ -82,6 +117,10 @@ func save(c *gin.Context, id string, status int) {
 		return
 	}
 	if err != nil {
+		infra.Fail(c, http.StatusInternalServerError, "Failed to save progression", err)
+		return
+	}
+	if err := infra.DB.Select("created_at", "updated_at", "public").First(&saved, "id = ?", id).Error; err != nil {
 		infra.Fail(c, http.StatusInternalServerError, "Failed to save progression", err)
 		return
 	}

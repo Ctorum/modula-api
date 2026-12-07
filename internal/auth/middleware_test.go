@@ -23,6 +23,9 @@ func TestReviewerRouteAccess(t *testing.T) {
 			return User{}, errors.New("not found")
 		}
 		u := User{Role: role}
+		if id == "boss" {
+			u.TokenVersion = 1
+		}
 		u.ID = id
 		return u, nil
 	}
@@ -30,12 +33,18 @@ func TestReviewerRouteAccess(t *testing.T) {
 	r := gin.New()
 	r.GET("/review", RequireAuth(), RequireReviewer(), func(c *gin.Context) { c.Status(http.StatusOK) })
 
-	bearer := func(id string) string {
-		token, err := GenerateToken(id)
+	versioned := func(id string, version int) string {
+		token, err := GenerateToken(id, version)
 		if err != nil {
 			t.Fatal(err)
 		}
 		return "Bearer " + token
+	}
+	bearer := func(id string) string {
+		if id == "boss" {
+			return versioned(id, 1)
+		}
+		return versioned(id, 0)
 	}
 	expired, _ := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
 		Subject:   "boss",
@@ -52,6 +61,7 @@ func TestReviewerRouteAccess(t *testing.T) {
 		"expired":      {"Bearer " + expired, http.StatusUnauthorized},
 		"unsigned":     {"Bearer " + unsigned, http.StatusUnauthorized},
 		"deleted user": {bearer("ghost"), http.StatusUnauthorized},
+		"old password": {versioned("boss", 0), http.StatusUnauthorized},
 		"plain user":   {bearer("plain"), http.StatusForbidden},
 		"reviewer":     {bearer("boss"), http.StatusOK},
 	}
