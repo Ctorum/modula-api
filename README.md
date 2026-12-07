@@ -44,6 +44,13 @@ Atrás de um proxy reverso, coloque o IP ou a rede dele em `TRUSTED_PROXIES`. Se
 | `POST /progressions` | logado | Cria (`name`, `chords`, `forms`, `key`, `capo`, `public`; privada por padrão, e sem o campo a visibilidade não muda) |
 | `PUT /progressions/:id` | logado | Cria ou substitui; usado para desfazer exclusão |
 | `DELETE /progressions/:id` | logado | Exclui |
+| `GET /library` | logado | `{folders, favorites}` do usuário; progressão alheia que virou privada vem sem `progression` |
+| `POST /folders` | logado | `{name}` (até 60), único por usuário |
+| `PATCH /folders/:id` | logado | `{name}` |
+| `DELETE /folders/:id` | logado | exclui a pasta; os favoritos ficam sem pasta |
+| `POST /favorites` | logado | `{kind: "chord", chord_id, instrument, positions, capo, folder_id?}` ou `{kind: "progression", progression_id, folder_id?}`; repetir devolve o existente |
+| `PATCH /favorites/:id` | logado | `{folder_id}`; vazio tira da pasta |
+| `DELETE /favorites/:id` | logado | remove dos favoritos |
 | `GET /voicings` | público | Formas aprovadas |
 | `POST /voicings` | logado | `{chord_id, instrument, positions, name}`; entra como pendente |
 | `GET /voicings/mine` | logado | Envios do usuário e o resultado da revisão |

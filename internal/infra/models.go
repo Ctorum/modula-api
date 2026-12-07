@@ -11,6 +11,8 @@ const (
 	PrefixUser        = "usr"
 	PrefixVoicing     = "voic"
 	PrefixProgression = "prog"
+	PrefixFolder      = "fold"
+	PrefixFavorite    = "fav"
 )
 
 type TimestampMixin struct {

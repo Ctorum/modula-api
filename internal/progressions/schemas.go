@@ -128,6 +128,10 @@ type PublicPageOut struct {
 	Total int64                  `json:"total"`
 }
 
+func ToPublicOut(p Progression) PublicProgressionOut {
+	return PublicProgressionOut{ProgressionOut: toOut(p), Author: p.User.Name}
+}
+
 func (in ProgressionInput) updatedColumns() []string {
 	columns := []string{"name", "key_tonic", "key_mode", "capo", "updated_at"}
 	if in.Public != nil {
