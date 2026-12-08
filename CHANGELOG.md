@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-08
+
+- Limite de 200 progressões por usuário: criar além disso devolve 422, e `GET /progressions` não corta mais progressões em silêncio.
+- `Retry-After` exposto via CORS para o app mostrar quanto esperar após 429.
+
 ## 2026-12-07
 
 - Favoritos de formas de acorde e progressões, organizados em pastas.

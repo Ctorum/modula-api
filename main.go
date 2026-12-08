@@ -43,6 +43,7 @@ func corsConfig() cors.Config {
 		AllowOrigins:  list("CORS_ORIGIN"),
 		AllowMethods:  []string{"GET", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"},
 		AllowHeaders:  []string{"Content-Type", "Authorization"},
+		ExposeHeaders: []string{"Retry-After"},
 		AllowWildcard: true,
 	}
 }

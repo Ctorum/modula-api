@@ -13,8 +13,8 @@ import (
 )
 
 const (
-	maxListed      = 200
-	publicPageSize = 20
+	maxProgressions = 200
+	publicPageSize  = 20
 )
 
 var errForeignID = errors.New("id belongs to another user")
@@ -25,7 +25,7 @@ func ListProgressionsService(c *gin.Context) {
 		Preload("Chords", func(db *gorm.DB) *gorm.DB { return db.Order("position asc") }).
 		Where("user_id = ?", c.GetString(auth.CtxUserID)).
 		Order("created_at desc").
-		Limit(maxListed).
+		Limit(maxProgressions).
 		Find(&found).Error
 	if err != nil {
 		infra.Fail(c, http.StatusInternalServerError, "Failed to retrieve progressions", err)
@@ -93,6 +93,13 @@ func save(c *gin.Context, id string, status int) {
 		infra.BadRequest(c, err)
 		return
 	}
+	if full, err := atLimit(userID, id); err != nil {
+		infra.Fail(c, http.StatusInternalServerError, "Failed to save progression", err)
+		return
+	} else if full {
+		infra.Fail(c, http.StatusUnprocessableEntity, "Limit reached", nil)
+		return
+	}
 	saved := in.toModel(id, userID)
 	err := infra.DB.Transaction(func(tx *gorm.DB) error {
 		res := tx.Omit(clause.Associations).Clauses(clause.OnConflict{
@@ -126,6 +133,18 @@ func save(c *gin.Context, id string, status int) {
 	}
 	saved.Chords = in.toChords(id)
 	infra.OK(c, status, "Progression saved successfully", toOut(saved))
+}
+
+func atLimit(userID, id string) (bool, error) {
+	var stats struct {
+		Total int64
+		Owned bool
+	}
+	err := infra.DB.Model(&Progression{}).
+		Select("count(*) AS total, coalesce(bool_or(id = ?), false) AS owned", id).
+		Where("user_id = ?", userID).
+		Scan(&stats).Error
+	return !stats.Owned && stats.Total >= maxProgressions, err
 }
 
 func DeleteProgressionService(c *gin.Context) {

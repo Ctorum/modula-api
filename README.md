@@ -26,7 +26,7 @@ Cadastre a conta, coloque o e-mail em `REVIEWER_EMAILS` (separados por vírgula)
 | `LOGIN_MAX_ATTEMPTS_PER_IP` | 20 | Tentativas erradas por IP, somando todos os e-mails |
 | `LOGIN_WINDOW_MINUTES` | 15 | Duração da janela |
 
-Ao estourar o limite, a resposta é 429 com `Retry-After`. Um login certo zera a contagem daquele e-mail. A contagem fica em memória: reiniciar a API zera, e cada instância conta a sua.
+Ao estourar o limite, a resposta é 429 com `Retry-After` (em segundos, exposto via CORS para o navegador ler). Um login certo zera a contagem daquele e-mail. A contagem fica em memória: reiniciar a API zera, e cada instância conta a sua.
 
 Atrás de um proxy reverso, coloque o IP ou a rede dele em `TRUSTED_PROXIES`. Sem isso, todos os clientes aparecem com o IP do proxy e dividem o mesmo limite.
 
@@ -39,10 +39,10 @@ Atrás de um proxy reverso, coloque o IP ou a rede dele em `TRUSTED_PROXIES`. Se
 | `GET /auth/me` | logado | Usuário atual com a role |
 | `PATCH /auth/me` | logado | `{name}` (até 60 caracteres) |
 | `PUT /auth/password` | logado | `{current_password, new_password}`; devolve um token novo e invalida os anteriores |
-| `GET /progressions` | logado | Progressões do usuário |
+| `GET /progressions` | logado | Progressões do usuário, até 200 |
 | `GET /progressions/public` | logado | públicas de outras pessoas, `offset`, 20 por página; `{items, total}` com `author` (nome, nunca o e-mail) |
 | `POST /progressions` | logado | Cria (`name`, `chords`, `forms`, `key`, `capo`, `public`; privada por padrão, e sem o campo a visibilidade não muda) |
-| `PUT /progressions/:id` | logado | Cria ou substitui; usado para desfazer exclusão |
+| `PUT /progressions/:id` | logado | Cria ou substitui; usado para desfazer exclusão. Criar a 201ª devolve 422 |
 | `DELETE /progressions/:id` | logado | Exclui |
 | `GET /library` | logado | `{folders, favorites}` do usuário; progressão alheia que virou privada vem sem `progression` |
 | `POST /folders` | logado | `{name}` (até 60), único por usuário |
